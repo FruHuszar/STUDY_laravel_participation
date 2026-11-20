@@ -1,0 +1,18 @@
+extend type Mutation {
+    createUser(
+        name: String!
+        email: String!
+        password: String!
+        birth_date: Date
+    ): User! @create
+
+    updateUser(
+        id: ID! @eq
+        name: String
+        email: String
+        password: String
+        birth_date: Date
+    ): User! @update
+
+    deleteUser(id: ID! @eq): User @delete
+}

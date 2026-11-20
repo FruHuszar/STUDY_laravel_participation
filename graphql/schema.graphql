@@ -1,0 +1,66 @@
+#import Mutations/*.graphql
+
+"A date string with format `Y-m-d`, e.g. `2002-04-10`."
+scalar Date @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\Date")
+
+"A datetime string with format `Y-m-d H:i:s`, e.g. `2018-05-23 13:43:32`."
+scalar DateTime
+    @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+
+type Query {
+    users: [User!]! @all
+    user(id: ID! @eq): User @find
+    userLike(name: String! @like): [User!]! @all
+    userPaginate: [User!]! @paginate
+
+    event(id: ID! @eq): Event @find
+    eventWhere(id: ID! @where(operator: "<=")): [Event!]! @all
+    events: [Event!]! @all
+
+    registration(id: ID! @eq): Registration @find
+    totalRegistrationsPrice: Float!
+        @field(
+            resolver: "App\\GraphQL\\Queries\\RegistrationStatsQuery@totalPrice"
+        )
+}
+
+type User {
+    "Unique primary key."
+    id: ID!
+
+    "Non-unique name."
+    name: String!
+
+    "Unique email address."
+    email: String!
+
+    "Birth date (stored in DB)."
+    birth_date: Date
+
+    "Computed age in years (not stored in DB)."
+    age: Int @method(name: "age")
+}
+
+type Event {
+    id: ID!
+    title: String!
+    early_bird_price: Float!
+    price_multiplier: Float!
+    early_bird_until: DateTime
+    registrations: [Registration!]! @hasMany
+    totalRevenue: Float!
+        @field(resolver: "App\\GraphQL\\Types\\EventType@totalRevenue")
+}
+
+type Registration {
+    id: ID!
+    user_id: ID!
+    event_id: ID!
+    datetime: DateTime!
+    created_at: DateTime!
+    price: Float!
+        @field(resolver: "App\\GraphQL\\Types\\RegistrationType@price")
+    pricecount: Int! @method(name: "pricecount")
+    user: User! @belongsTo
+    event: Event! @belongsTo
+}

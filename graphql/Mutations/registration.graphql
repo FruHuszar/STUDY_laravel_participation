@@ -1,0 +1,22 @@
+extend type Mutation {
+    createRegistration(
+        user_id: ID!
+        event_id: ID!
+        datetime: DateTime!
+    ): Registration! @create
+
+    updateRegistration(
+        id: ID! @eq
+        user_id: ID
+        event_id: ID
+        datetime: DateTime
+    ): Registration @update
+
+    deleteRegistration(id: ID! @eq): Registration
+        @field(resolver: "App\\GraphQL\\Mutations\\RegistrationMutation@delete")
+
+    restoreRegistration(id: ID! @eq): Registration
+        @field(
+            resolver: "App\\GraphQL\\Mutations\\RegistrationMutation@restore"
+        )
+}
