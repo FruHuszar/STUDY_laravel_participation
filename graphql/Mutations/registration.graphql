@@ -12,7 +12,10 @@ extend type Mutation {
         datetime: DateTime
     ): Registration @update
 
+    "Regisztrációt csak bejelentkezett felhasználó törölhet, és csak a sajátját."
     deleteRegistration(id: ID! @eq): Registration
+        @guard(with: ["api"])
+        @can(ability: "delete", find: "id")
         @field(resolver: "App\\GraphQL\\Mutations\\RegistrationMutation@delete")
 
     restoreRegistration(id: ID! @eq): Registration

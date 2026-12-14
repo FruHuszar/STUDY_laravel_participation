@@ -18,6 +18,14 @@ type Query {
     events: [Event!]! @all
 
     registration(id: ID! @eq): Registration @find
+
+    "Az események átlagos early bird ára (AVG aggregáló függvény)."
+    averageEarlyBirdPrice: Float
+        @aggregate(model: "Event", column: "early_bird_price", function: AVG)
+
+    "Azon események címei, ahol még tart az early bird időszak (nyers SQL lekérdezés)."
+    activeEarlyBirdEvents: [String!]!
+        @field(resolver: "App\\GraphQL\\Queries\\ActiveEarlyBirdEvents")
     totalRegistrationsPrice: Float!
         @field(
             resolver: "App\\GraphQL\\Queries\\RegistrationStatsQuery@totalPrice"
